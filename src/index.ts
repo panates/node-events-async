@@ -1,8 +1,8 @@
 import { EventEmitter } from 'events';
 import promisify from 'putil-promisify';
 
-type DefaultEventMap = [never];
-type EventMap<T> = Record<keyof T, any[]> | DefaultEventMap;
+export type DefaultEventMap = [never];
+export type EventMap<T> = Record<keyof T, any[]> | DefaultEventMap;
 type Key<K, T> = T extends DefaultEventMap ? string | symbol : K | keyof T;
 type AnyRest = [...args: any[]];
 type Args<K, T> = T extends DefaultEventMap
