@@ -1,3 +1,4 @@
+import { expect } from 'expect';
 import { AsyncEventEmitter } from '../src/index.js';
 
 describe('AsyncEventEmitter', () => {

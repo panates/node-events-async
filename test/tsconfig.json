@@ -2,7 +2,7 @@
   "extends": "../tsconfig-base.json",
   "include": ["**/*.ts"],
   "compilerOptions": {
-    "types": ["node", "jest"],
+    "types": ["node", "mocha"],
     "noEmit": true,
     "sourceMap": true
   }
