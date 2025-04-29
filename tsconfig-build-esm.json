@@ -5,8 +5,7 @@
     "moduleResolution": "NodeNext",
     "declaration": true,
     "outDir": "build/esm",
-    "declarationDir": "build/types",
-    "tsBuildInfoFile": "esm.tsbuildinfo"
+    "declarationDir": "build/types"
   },
   "include": ["src"]
 }

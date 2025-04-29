@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   test:
-    name: Node v${{ matrix.node }} on PostgreSQL v${{ matrix.postgres }}
+    name: Node v${{ matrix.node }}
     if: >
       github.event_name == 'workflow_dispatch' ||
       (
