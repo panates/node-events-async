@@ -14,6 +14,12 @@ type Args<K, T> = T extends DefaultEventMap
 export class AsyncEventEmitter<
   T extends EventMap<T> = DefaultEventMap,
 > extends EventEmitter<T> {
+  constructor() {
+    super();
+    /** Prevents throwing error while emitting error event */
+    this.on('error' as any, (() => undefined) as any);
+  }
+
   /**
    * Asynchronously calls each of the listeners registered for the event named `eventName`,
    * in the order they were registered, passing the supplied arguments to each.
