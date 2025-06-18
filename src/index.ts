@@ -50,7 +50,7 @@ export class AsyncEventEmitter<
     const listeners = this.rawListeners(event);
     if (!listeners.length) return false;
     for (const listener of listeners) {
-      await listener(...args);
+      if (await listener(...args)) break;
     }
     return true;
   }
