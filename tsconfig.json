@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig-base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node", "mocha"]
   },
   "include": ["src", "test"],
   "exclude": ["node_modules", "build"]
