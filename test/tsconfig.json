@@ -3,6 +3,10 @@
   "include": ["**/*.ts"],
   "compilerOptions": {
     "types": ["node", "mocha"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictNullChecks": false,
+    "strict": false,
     "noEmit": true,
     "sourceMap": true
   }
