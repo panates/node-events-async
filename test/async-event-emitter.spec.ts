@@ -33,4 +33,32 @@ describe('AsyncEventEmitter', () => {
     expect(t[1] - t[0]).toBeGreaterThanOrEqual(50);
     expect(t[2] - t[1]).toBeGreaterThanOrEqual(50);
   });
+
+  it('should emitAsyncSafe() emit all listeners, even if an error occurs', async () => {
+    const emitter = new AsyncEventEmitter();
+    let t = 0;
+    const listener = async () => {
+      t++;
+      throw new Error('error');
+    };
+    emitter.on('event1', listener);
+    emitter.on('event1', listener);
+    emitter.on('event1', listener);
+    await emitter.emitAsyncSafe('event1');
+    expect(t).toEqual(3);
+  });
+
+  it('should emitAsyncSerialSafe() emit all listeners, even if an error occurs', async () => {
+    const emitter = new AsyncEventEmitter();
+    let t = 0;
+    const listener = async () => {
+      t++;
+      throw new Error('error');
+    };
+    emitter.on('event1', listener);
+    emitter.on('event1', listener);
+    emitter.on('event1', listener);
+    await emitter.emitAsyncSerialSafe('event1');
+    expect(t).toEqual(3);
+  });
 });

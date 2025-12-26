@@ -1,0 +1,12 @@
+{
+  "extends": ["./tsconfig-base.json", "@panates/tsconfig/build.json"],
+  "include": ["src"],
+  "compilerOptions": {
+    "types": ["node"],
+    "sourceMap": false,
+    "moduleResolution": "Node",
+    "module": "ES2022",
+    "target": "ES2022",
+    "outDir": "build",
+  }
+}
