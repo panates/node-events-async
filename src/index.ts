@@ -51,6 +51,22 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     this.on('error' as any, (() => undefined) as any);
   }
 
+  emitSafe<K extends string | symbol>(
+    event: EventNames<T, K>,
+    ...args: ParametersOf<T, K>
+  ): boolean {
+    const listeners = this.rawListeners(event);
+    if (!listeners.length) return false;
+    for (const listener of listeners) {
+      try {
+        listener(...args);
+      } catch (err) {
+        this.emit('listener-error', err, event, listener);
+      }
+    }
+    return true;
+  }
+
   /**
    * Asynchronously calls each of the listeners registered for the event named `eventName`,
    * in the order they were registered, passing the supplied arguments to each.
@@ -72,6 +88,26 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
   }
 
   /**
+   * Asynchronously calls each of the listeners registered for the event named `eventName`,
+   * in the order they were registered, passing the supplied arguments to each.
+   * @param event
+   * @param args
+   */
+  async emitAsyncSafe<K extends string | symbol>(
+    event: EventNames<T, K>,
+    ...args: ParametersOf<T, K>
+  ): Promise<boolean> {
+    const listeners = this.rawListeners(event);
+    if (!listeners.length) return false;
+    const promises = listeners.reduce<Promise<void>[]>((a, fn) => {
+      const x = fn(...args);
+      if (promisify.isPromise(x)) a.push(x);
+      return a;
+    }, []);
+    return Promise.allSettled(promises).then(() => true);
+  }
+
+  /**
    * In a serial order, asynchronously calls each of the listeners registered for the event named `eventName`,
    * in the order they were registered, passing the supplied arguments to each.
    * @param event
@@ -85,6 +121,28 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     if (!listeners.length) return false;
     for (const listener of listeners) {
       if (await listener(...args)) break;
+    }
+    return true;
+  }
+
+  /**
+   * In a serial order, asynchronously calls each of the listeners registered for the event named `eventName`,
+   * in the order they were registered, passing the supplied arguments to each.
+   * @param event
+   * @param args
+   */
+  async emitAsyncSerialSafe<K extends string | symbol>(
+    event: EventNames<T, K>,
+    ...args: ParametersOf<T, K>
+  ): Promise<boolean> {
+    const listeners = this.rawListeners(event);
+    if (!listeners.length) return false;
+    for (const listener of listeners) {
+      try {
+        if (await listener(...args)) break;
+      } catch {
+        //
+      }
     }
     return true;
   }
@@ -142,16 +200,6 @@ export interface AsyncEventEmitter<
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): boolean;
-
-  emitAsync<K extends string | symbol>(
-    event: EventNames<T, K>,
-    ...args: ParametersOf<T, K>
-  ): Promise<boolean>;
-
-  emitAsyncSerial<K extends string | symbol>(
-    event: EventNames<T, K>,
-    ...args: ParametersOf<T, K>
-  ): Promise<boolean>;
 
   eventNames<U extends string | symbol>(): U[];
 
