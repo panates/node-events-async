@@ -167,6 +167,8 @@ export interface AsyncEventEmitter<
   | 'listenerCount'
   | 'listeners'
   | 'rawListeners'
+  | 'getMaxListeners'
+  | 'setMaxListeners'
 > {
   addListener<U extends string | symbol>(
     event: U,
