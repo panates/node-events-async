@@ -210,4 +210,8 @@ export interface AsyncEventEmitter<
   listeners<U extends string | symbol>(type: U): ListenerOf<T, U>[];
 
   rawListeners<U extends string | symbol>(type: U): ListenerOf<T, U>[];
+
+  getMaxListeners(): number;
+
+  setMaxListeners(n: number): this;
 }
