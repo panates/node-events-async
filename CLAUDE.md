@@ -1,0 +1,36 @@
+# node-events-async
+
+`AsyncEventEmitter`: Node.js `EventEmitter` with async emit methods (`emitAsync`, `emitAsyncSafe`,
+`emitAsyncSerial`, `emitAsyncSerialSafe`) and a synchronous `emitSafe`. Kind: library, published to
+npm as `node-events-async`.
+
+A handoff note between sessions goes to `.claude/local/handoff.md` (git-ignored); a new session reads it first.
+
+## Layout
+
+- `src/index.ts`: the whole library (class, typings and the interface merged onto `EventEmitter`).
+- `test/`: mocha specs, run through `@swc-node/register`.
+- `support/postbuild.cjs`: writes `build/package.json` and copies `README.md` and `LICENSE` into
+  `build/` after `tsc`.
+- `build/`: compiled output; npm publishes from here (`publishConfig.directory`).
+
+## Commands
+
+npm is the package manager (`package-lock.json`).
+
+- `npm run lint`, `npm run check` (madge circular check), `npm run compile` (`tsc --noEmit`)
+- `npm test`, `npm run citest` (with c8 coverage)
+- `npm run build` (runs lint and clean first, then `tsc -b tsconfig-build.json` and postbuild)
+
+## Release
+
+Releases run from `main` through `.github/workflows/release.yml` (`node-release.yaml@v3`). rman
+picks the version from the Conventional Commits since the last `v*` tag, builds and publishes
+`build/` to npm. Do not bump the version or tag by hand.
+
+## Traps
+
+- The constructor adds an empty `error` listener, so emitting `error` never throws.
+- `emitAsyncSerial` and `emitAsyncSerialSafe` stop at the first listener that returns a truthy value.
+- `emitAsync` and `emitAsyncSafe` call listeners synchronously first: a listener that throws before
+  returning a promise rejects `emitAsyncSafe` too.
