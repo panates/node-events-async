@@ -72,8 +72,5 @@ jobs:
     # The version bump, the tag, the GitHub Release and the merge back into dev write to the repository
     permissions:
       contents: write
-      # npm Trusted Publishing (OIDC)
+      # npm Trusted Publishing (OIDC), no NPM_TOKEN
       id-token: write
-    secrets:
-      # Remove once node-events-async is registered as an npm Trusted Publisher
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
