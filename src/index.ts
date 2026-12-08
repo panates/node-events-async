@@ -61,9 +61,14 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     if (!listeners.length) return false;
     for (const listener of listeners) {
       try {
-        listener.apply(this, args);
+        const result = listener.apply(this, args);
+        if (isPromiseLike(result)) {
+          result.then(undefined, err =>
+            reportListenerError(this, err, event, listener),
+          );
+        }
       } catch (err) {
-        this.emit('listener-error', err, event, listener);
+        reportListenerError(this, err, event, listener);
       }
     }
     return true;
@@ -99,9 +104,14 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
   ): Promise<boolean> {
     const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       listeners.map(listener => callAsync(this, listener, args)),
     );
+    results.forEach((result, i) => {
+      if (result.status === 'rejected') {
+        reportListenerError(this, result.reason, event, listeners[i]);
+      }
+    });
     return true;
   }
 
@@ -138,8 +148,8 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     for (const listener of listeners) {
       try {
         if (await listener.apply(this, args)) break;
-      } catch {
-        //
+      } catch (err) {
+        reportListenerError(this, err, event, listener);
       }
     }
     return true;
@@ -147,6 +157,39 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
 }
 
 Object.setPrototypeOf(AsyncEventEmitter.prototype, EventEmitter.prototype);
+
+const LISTENER_ERROR = 'listener-error';
+
+/**
+ * Emits `listener-error` for a listener that failed in one of the Safe methods, with the listener
+ * the caller added (not its `once` wrapper).
+ */
+function reportListenerError(
+  emitter: object,
+  error: unknown,
+  event: string | symbol,
+  listener: Listener,
+): void {
+  /* A failing listener-error listener is not reported again: that could loop forever */
+  if (event === LISTENER_ERROR) return;
+  try {
+    EventEmitter.prototype.emit.call(
+      emitter,
+      LISTENER_ERROR,
+      error,
+      event,
+      (listener as { listener?: Listener }).listener ?? listener,
+    );
+  } catch {
+    /* A listener-error listener that throws must not make a Safe method throw */
+  }
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof (value as PromiseLike<unknown> | undefined)?.then === 'function'
+  );
+}
 
 /** The listeners of `event`, `once` wrappers included, untyped for the emit methods' own use. */
 function listenersOf(emitter: object, event: string | symbol): Listener[] {

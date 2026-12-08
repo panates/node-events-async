@@ -54,22 +54,21 @@ await events.emitAsyncSerial('authorize', user);
 ### Errors
 
 `emitAsync` and `emitAsyncSerial` reject with the first error a listener throws. The `Safe`
-variants keep going and call every listener:
-
-```ts
-await events.emitAsyncSafe('save', doc); // a failing listener does not stop the others
-```
-
-`emitSafe` is the synchronous version. It catches the error of each listener and emits it as a
-`listener-error` event:
+methods (`emitSafe`, `emitAsyncSafe`, `emitAsyncSerialSafe`) never throw or reject: they call every
+listener and emit the error of each failing one as a `listener-error` event, with the event name and
+the listener that failed:
 
 ```ts
 events.on('listener-error', (error, eventName, listener) => {
   console.error(`A listener of "${String(eventName)}" failed`, error);
 });
 
-events.emitSafe('change', value);
+await events.emitAsyncSafe('save', doc); // a failing listener does not stop the others
+events.emitSafe('change', value); // the synchronous version
 ```
+
+`emitSafe` does not wait for async listeners, but it still reports their rejections as
+`listener-error`. An error thrown by a `listener-error` listener itself is ignored.
 
 ## API
 
@@ -79,9 +78,9 @@ Every emit method returns `false` when the event has no listeners, and `true` ot
 | ------------------------------------- | --------------------------- | --------------------------------- |
 | `emitSafe(event, ...args)`            | synchronously, in order     | emits `listener-error`, continues |
 | `emitAsync(event, ...args)`           | all at once (`Promise.all`) | rejects                           |
-| `emitAsyncSafe(event, ...args)`       | all at once                 | ignores the rejection             |
+| `emitAsyncSafe(event, ...args)`       | all at once                 | emits `listener-error`            |
 | `emitAsyncSerial(event, ...args)`     | one by one, in order        | rejects                           |
-| `emitAsyncSerialSafe(event, ...args)` | one by one, in order        | ignores the error, continues      |
+| `emitAsyncSerialSafe(event, ...args)` | one by one, in order        | emits `listener-error`, continues |
 
 Things to know:
 

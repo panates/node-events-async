@@ -131,4 +131,93 @@ describe('AsyncEventEmitter', () => {
     expect(await emitter.emitAsyncSerial('none')).toBe(false);
     expect(await emitter.emitAsyncSerialSafe('none')).toBe(false);
   });
+
+  describe('listener-error', () => {
+    function record(emitter: AsyncEventEmitter) {
+      const reported: unknown[][] = [];
+      emitter.on('listener-error', (error, event, listener) =>
+        reported.push([(error as Error).message, event, listener]),
+      );
+      return reported;
+    }
+
+    it('should emitSafe() report a listener that throws', () => {
+      const emitter = new AsyncEventEmitter();
+      const reported = record(emitter);
+      const failing = () => {
+        throw new Error('sync error');
+      };
+      emitter.on('event1', failing);
+      expect(emitter.emitSafe('event1')).toBe(true);
+      expect(reported).toEqual([['sync error', 'event1', failing]]);
+    });
+
+    it('should emitSafe() report an async listener that rejects', async () => {
+      const emitter = new AsyncEventEmitter();
+      const reported = record(emitter);
+      const failing = async () => {
+        throw new Error('async error');
+      };
+      emitter.on('event1', failing);
+      emitter.emitSafe('event1');
+      await new Promise(resolve => setImmediate(resolve));
+      expect(reported).toEqual([['async error', 'event1', failing]]);
+    });
+
+    it('should emitAsyncSafe() report each listener that fails', async () => {
+      const emitter = new AsyncEventEmitter();
+      const reported = record(emitter);
+      const syncFailing = () => {
+        throw new Error('sync error');
+      };
+      const asyncFailing = async () => {
+        throw new Error('async error');
+      };
+      emitter.on('event1', syncFailing);
+      emitter.on('event1', asyncFailing);
+      await emitter.emitAsyncSafe('event1');
+      expect(reported).toEqual([
+        ['sync error', 'event1', syncFailing],
+        ['async error', 'event1', asyncFailing],
+      ]);
+    });
+
+    it('should emitAsyncSerialSafe() report each listener that fails', async () => {
+      const emitter = new AsyncEventEmitter();
+      const reported = record(emitter);
+      const failing = async () => {
+        throw new Error('async error');
+      };
+      emitter.on('event1', failing);
+      emitter.on('event1', failing);
+      await emitter.emitAsyncSerialSafe('event1');
+      expect(reported).toEqual([
+        ['async error', 'event1', failing],
+        ['async error', 'event1', failing],
+      ]);
+    });
+
+    it('should report the listener given to once(), not its wrapper', async () => {
+      const emitter = new AsyncEventEmitter();
+      const reported = record(emitter);
+      const failing = async () => {
+        throw new Error('async error');
+      };
+      emitter.once('event1', failing);
+      await emitter.emitAsyncSafe('event1');
+      expect(reported).toEqual([['async error', 'event1', failing]]);
+    });
+
+    it('should not throw when a listener-error listener throws', async () => {
+      const emitter = new AsyncEventEmitter();
+      emitter.on('listener-error', () => {
+        throw new Error('listener-error failed');
+      });
+      emitter.on('event1', () => {
+        throw new Error('sync error');
+      });
+      expect(emitter.emitSafe('event1')).toBe(true);
+      await expect(emitter.emitAsyncSafe('event1')).resolves.toBe(true);
+    });
+  });
 });
