@@ -30,6 +30,10 @@ What to do:
   entry. Declare `error` yourself when you want its arguments checked.
 - An emitter without a map (`new AsyncEventEmitter()`, or a generic class whose map defaults to
   `never`) is not checked, as before.
+- Inside a generic class whose map is a type parameter (`class Base<T extends EventMap<T> = never>
+  extends AsyncEventEmitter<T>`), `T` is not known yet. Emitting works there, but a listener with
+  named parameters does not compile: write it as `(...args) => ...` or add it from a subclass with
+  a concrete map.
 - The exported `EventMap` type keeps its name and shape. `EventName`, `EventArgs`,
   `EventListener` and `BuiltInEvents` are new exports.
 

@@ -62,7 +62,16 @@ export async function untypedEmitter() {
 }
 
 /* The pattern opra uses: a generic base class with `never` as the default event map */
-class Adapter<T extends EventMap<T> = never> extends AsyncEventEmitter<T> {}
+class Adapter<T extends EventMap<T> = never> extends AsyncEventEmitter<T> {
+  /* Inside a class whose event map is a type parameter, T is not known yet */
+  async forward(error: Error) {
+    this.emit('error', error);
+    await this.emitAsyncSafe('error', error);
+    this.on('listener-error', (...args) => args);
+    // @ts-expect-error: a listener with named parameters needs `(...args)` here (migration notes)
+    this.on('listener-error', (err: unknown) => err);
+  }
+}
 
 interface AdapterEvents {
   request: [url: string];
