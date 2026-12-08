@@ -7,6 +7,9 @@ Node.js `EventEmitter` with methods that wait for async listeners, in parallel o
 [![CI Tests][ci-test-image]][ci-test-url]
 [![Test Coverage][coveralls-image]][coveralls-url]
 
+Upgrading from 1.x: see the
+[migration notes](https://github.com/panates/node-events-async/blob/main/docs/MIGRATION-1-to-2.md).
+
 ## Installation
 
 ```bash
