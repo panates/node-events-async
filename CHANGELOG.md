@@ -1,3 +1,55 @@
+# Changelog
+
+<!-- rman:documented-up-to 7be5ba999b910859ca83c835445dbfa81090d146 -->
+
+## v2.0.0 (2026-12-08)
+
+### ✨ Features
+
+- report listener errors of every Safe method through listener-error (00a2764)
+- call every listener in emitAsyncSerial and emitAsyncSerialSafe (b56b917)
+- drop the hidden error listener, keep emit('error') from throwing (0cb6b66)
+- check event names and arguments against the event map (1086103)
+
+### 🐛 Bug Fixes
+
+- stop importing ts-gems in the published typings (bf2efb6)
+- call listeners with the emitter as this and start every listener before waiting (f8b886c)
+- declare the constructor options type for @types/node 22 (d55a6e3)
+
+### 📚 Documentation
+
+- use the published package name node-events-async in README (c207a53)
+- add SECURITY.md (2034ff2)
+- rewrite README with usage, error handling and API (a6ec5be)
+- add migration notes from 1.x to 2.0 (9e6ebae)
+- note how to add listeners inside a generic subclass (7995f42)
+
+### 🧪 Tests
+
+- check listener order instead of timing in emitAsync and emitAsyncSerial tests (7fb9056)
+
+### 📦 Build System
+
+- publish from build/ through publishConfig and fix the repository URL (916bcae)
+- update yargs to 17.7.3 so c8 and mocha load on Node.js 26 (aa88cfc)
+- let rman write CHANGELOG.md on release, drop auto-changelog (aa24517)
+- require Node.js 22 or later (011a81b)
+- keep tsconfig-build.tsbuildinfo out of the published package (ffb7b13)
+
+### 🤖 Continuous Integration
+
+- move to github-actions v3 and gh-setup-node v2, declare job permissions (f202c1f)
+- accept pull requests into main from dev only (2eba87f)
+- publish to npm through Trusted Publishing without NPM_TOKEN (4f1df81)
+
+### 🧹 Chores
+
+- require Node.js 22 or later and test on Node.js 22, 24 and 26 (4dd928f)
+- add CLAUDE.md and Claude Code settings, ignore local and graphify files (039b35c)
+
+---
+
 ### Changelog
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
