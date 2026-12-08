@@ -26,7 +26,9 @@ npm is the package manager (`package-lock.json`).
 
 Releases run from `main` through `.github/workflows/release.yml` (`node-release.yaml@v3`). rman
 picks the version from the Conventional Commits since the last `v*` tag, builds and publishes
-`build/` to npm. Do not bump the version or tag by hand.
+`build/` to npm through Trusted Publishing (no `NPM_TOKEN`). rman also writes `CHANGELOG.md` into
+the release commit (`"rman": { "version": { "changelog": true } }` in `package.json`). Do not bump
+the version, tag or edit `CHANGELOG.md` by hand.
 
 ## Traps
 
