@@ -34,5 +34,5 @@ the version, tag or edit `CHANGELOG.md` by hand.
 
 - The constructor adds an empty `error` listener, so emitting `error` never throws.
 - `emitAsyncSerial` and `emitAsyncSerialSafe` stop at the first listener that returns a truthy value.
-- `emitAsync` and `emitAsyncSafe` call listeners synchronously first: a listener that throws before
-  returning a promise rejects `emitAsyncSafe` too.
+- The emit methods read listeners with `listenersOf()` and call them with `callAsync()` (both in
+  `src/index.ts`), so `this` is the emitter and a synchronous throw becomes a rejection.

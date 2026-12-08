@@ -86,9 +86,9 @@ Every emit method returns `false` when the event has no listeners, and `true` ot
 Things to know:
 
 - The constructor adds an empty `error` listener, so `emit('error', err)` never throws.
-- `emitAsync` and `emitAsyncSafe` call every listener synchronously first and then wait for the
-  promises. In `emitAsyncSafe` only rejected promises are ignored: a listener that is not `async`
-  and throws makes the call reject.
+- Listeners are called with the emitter as `this`, as `emit` does.
+- `emitAsync` and `emitAsyncSafe` start every listener before they wait for any of them. A listener
+  that throws before it returns counts as a rejected promise.
 
 ## License
 

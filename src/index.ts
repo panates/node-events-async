@@ -1,5 +1,4 @@
 import { EventEmitter } from 'events';
-import promisify from 'putil-promisify';
 
 export type EventMap<T> = Record<keyof T, AnyRest | Listener>;
 type AnyRest = [...args: any[]];
@@ -58,11 +57,11 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): boolean {
-    const listeners = this.rawListeners(event);
+    const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
     for (const listener of listeners) {
       try {
-        listener(...args);
+        listener.apply(this, args);
       } catch (err) {
         this.emit('listener-error', err, event, listener);
       }
@@ -80,14 +79,12 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): Promise<boolean> {
-    const listeners = this.rawListeners(event);
+    const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
-    const promises = listeners.reduce<Promise<void>[]>((a, fn) => {
-      const x = fn(...args);
-      if (promisify.isPromise(x)) a.push(x);
-      return a;
-    }, []);
-    return Promise.all(promises).then(() => true);
+    await Promise.all(
+      listeners.map(listener => callAsync(this, listener, args)),
+    );
+    return true;
   }
 
   /**
@@ -100,14 +97,12 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): Promise<boolean> {
-    const listeners = this.rawListeners(event);
+    const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
-    const promises = listeners.reduce<Promise<void>[]>((a, fn) => {
-      const x = fn(...args);
-      if (promisify.isPromise(x)) a.push(x);
-      return a;
-    }, []);
-    return Promise.allSettled(promises).then(() => true);
+    await Promise.allSettled(
+      listeners.map(listener => callAsync(this, listener, args)),
+    );
+    return true;
   }
 
   /**
@@ -120,10 +115,10 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): Promise<boolean> {
-    const listeners = this.rawListeners(event);
+    const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
     for (const listener of listeners) {
-      if (await listener(...args)) break;
+      if (await listener.apply(this, args)) break;
     }
     return true;
   }
@@ -138,11 +133,11 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     event: EventNames<T, K>,
     ...args: ParametersOf<T, K>
   ): Promise<boolean> {
-    const listeners = this.rawListeners(event);
+    const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
     for (const listener of listeners) {
       try {
-        if (await listener(...args)) break;
+        if (await listener.apply(this, args)) break;
       } catch {
         //
       }
@@ -152,6 +147,28 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
 }
 
 Object.setPrototypeOf(AsyncEventEmitter.prototype, EventEmitter.prototype);
+
+/** The listeners of `event`, `once` wrappers included, untyped for the emit methods' own use. */
+function listenersOf(emitter: object, event: string | symbol): Listener[] {
+  return EventEmitter.prototype.rawListeners.call(emitter, event) as Listener[];
+}
+
+/**
+ * Calls a listener the way `emit` does (with the emitter as `this`) and always returns a promise.
+ * A listener that throws before it returns gives a rejected promise instead of an exception, so
+ * the caller has started every listener before it waits for any of them.
+ */
+function callAsync(
+  emitter: object,
+  listener: Listener,
+  args: any[],
+): Promise<unknown> {
+  try {
+    return Promise.resolve(listener.apply(emitter, args));
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
 
 export interface AsyncEventEmitter<
   T extends EventMap<T> | never = never,

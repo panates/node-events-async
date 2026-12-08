@@ -66,4 +66,69 @@ describe('AsyncEventEmitter', () => {
     await emitter.emitAsyncSerialSafe('event1');
     expect(t).toEqual(3);
   });
+
+  it('should call listeners with the emitter as `this` in every emit method', async () => {
+    const emitter = new AsyncEventEmitter();
+    const seen: unknown[] = [];
+    emitter.on('event1', function (this: unknown) {
+      seen.push(this);
+    });
+    emitter.emit('event1');
+    emitter.emitSafe('event1');
+    await emitter.emitAsync('event1');
+    await emitter.emitAsyncSafe('event1');
+    await emitter.emitAsyncSerial('event1');
+    await emitter.emitAsyncSerialSafe('event1');
+    expect(seen).toHaveLength(6);
+    for (const value of seen) expect(value).toBe(emitter);
+  });
+
+  it('should emitAsync() start every listener when one throws synchronously', async () => {
+    const emitter = new AsyncEventEmitter();
+    const called: string[] = [];
+    emitter.on('event1', () => {
+      called.push('a');
+      throw new Error('sync error');
+    });
+    emitter.on('event1', async () => {
+      called.push('b');
+    });
+    await expect(emitter.emitAsync('event1')).rejects.toThrow('sync error');
+    expect(called).toEqual(['a', 'b']);
+  });
+
+  it('should emitAsyncSafe() resolve when a listener throws synchronously', async () => {
+    const emitter = new AsyncEventEmitter();
+    const called: string[] = [];
+    emitter.on('event1', () => {
+      called.push('a');
+      throw new Error('sync error');
+    });
+    emitter.on('event1', async () => {
+      called.push('b');
+    });
+    await expect(emitter.emitAsyncSafe('event1')).resolves.toBe(true);
+    expect(called).toEqual(['a', 'b']);
+  });
+
+  it('should call a once() listener only once', async () => {
+    const emitter = new AsyncEventEmitter();
+    let count = 0;
+    emitter.once('event1', async () => {
+      count++;
+    });
+    await emitter.emitAsync('event1');
+    await emitter.emitAsync('event1');
+    expect(count).toEqual(1);
+    expect(emitter.listenerCount('event1')).toEqual(0);
+  });
+
+  it('should return false from every emit method when the event has no listeners', async () => {
+    const emitter = new AsyncEventEmitter();
+    expect(emitter.emitSafe('none')).toBe(false);
+    expect(await emitter.emitAsync('none')).toBe(false);
+    expect(await emitter.emitAsyncSafe('none')).toBe(false);
+    expect(await emitter.emitAsyncSerial('none')).toBe(false);
+    expect(await emitter.emitAsyncSerialSafe('none')).toBe(false);
+  });
 });
