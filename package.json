@@ -1,7 +1,7 @@
 {
   "name": "node-events-async",
   "description": "Async NodeJS EventEmitter",
-  "version": "1.5.2",
+  "version": "2.0.0",
   "author": "Panates",
   "license": "MIT",
   "private": true,
