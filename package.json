@@ -4,8 +4,8 @@
   "version": "1.5.2",
   "author": "Panates",
   "license": "MIT",
+  "private": true,
   "dependencies": {
-    "putil-promisify": "^1.10.1",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
@@ -17,7 +17,6 @@
     "@swc/helpers": "^0.5.19",
     "@types/mocha": "^10.0.10",
     "@types/node": "^25.5.0",
-    "auto-changelog": "^2.5.0",
     "c8": "^11.0.0",
     "expect": "^30.3.0",
     "globals": "^17.4.0",
@@ -25,9 +24,8 @@
     "mocha": "^11.7.5",
     "npm-check-updates": "^19.6.5",
     "prettier": "^3.8.1",
-    "ts-gems": "^3.11.3",
-    "ts-cleanup": "^1.3.0",
     "rimraf": "^6.1.3",
+    "ts-cleanup": "^1.3.0",
     "typescript": "^5.9.3"
   },
   "scripts": {
@@ -47,8 +45,7 @@
     "clean:test": "ts-cleanup -s test --all",
     "clean:build": "rimraf build *.tsbuildinfo",
     "clean:cover": "rimraf coverage",
-    "qc": "npm run lint && npm run check",
-    "version": "auto-changelog -p --starting-version v4.0.0 && git add CHANGELOG.md"
+    "qc": "npm run lint && npm run check"
   },
   "type": "module",
   "module": "./index.js",
@@ -61,19 +58,31 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22"
   },
   "contributors": [
-    "Eray Hanoglu <e.hanoglu@panates.com>"
+    "Eray Hanoglu <e.hanoglu@panates.com>",
+    "Ilker Gurelli <i.gurelli@panates.com>",
+    "Onur Tokel <o.tokel@panates.com>",
+    "Bircan Yuruk <b.yuruk@panates.com>"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/panates/eventsasync.git"
+    "url": "git+https://github.com/panates/node-events-async.git"
   },
   "keywords": [
     "events",
     "async",
     "EventEmitter",
     "AsyncEventEmitter"
-  ]
+  ],
+  "publishConfig": {
+    "directory": "build",
+    "access": "public"
+  },
+  "rman": {
+    "version": {
+      "changelog": true
+    }
+  }
 }
