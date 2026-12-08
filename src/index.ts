@@ -1,9 +1,12 @@
 import { EventEmitter } from 'events';
 import promisify from 'putil-promisify';
-import type { IfNever, StrictOmit } from 'ts-gems';
 
 export type EventMap<T> = Record<keyof T, AnyRest | Listener>;
 type AnyRest = [...args: any[]];
+/* Kept here rather than imported from ts-gems: the published typings must not import a package
+ * the consumer does not install. */
+type IfNever<T, Y, N> = [T] extends [never] ? Y : N;
+type StrictOmit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 type Listener<P extends any[] = any[]> = (...args: P) => any;
 type IfEventMap<T extends EventMap<T> | never, True, False> = IfNever<
   T,
