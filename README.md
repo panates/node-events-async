@@ -12,7 +12,7 @@ An augmented version of the standard EventEmitter that exposes additional functi
 $ npm install eventsasync --save
 ```
 ## Node Compatibility
-- node >= 16.x
+- node >= 22.x
 ## License
 Available under [MIT](LICENSE) license.
 
