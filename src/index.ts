@@ -1,4 +1,4 @@
-import { EventEmitter } from 'events';
+import { errorMonitor, EventEmitter } from 'node:events';
 
 export type EventMap<T> = Record<keyof T, AnyRest | Listener>;
 type AnyRest = [...args: any[]];
@@ -49,8 +49,26 @@ interface EventEmitterEventMap {
 export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
   constructor() {
     EventEmitter.call(this as any);
-    /** Prevents throwing error while emitting error event */
-    this.on('error' as any, (() => undefined) as any);
+  }
+
+  /**
+   * Calls each listener of `event` synchronously, like `EventEmitter.emit`. One difference: an
+   * `error` event with no `error` listener returns `false` instead of throwing the error.
+   * `events.errorMonitor` listeners still see it.
+   * @returns `true` when the event had listeners, `false` otherwise
+   */
+  emit<K extends string | symbol>(
+    event: EventNames<T, K>,
+    ...args: ParametersOf<T, K>
+  ): boolean {
+    if (
+      event === 'error' &&
+      !EventEmitter.prototype.listenerCount.call(this, 'error')
+    ) {
+      EventEmitter.prototype.emit.call(this, errorMonitor, ...args);
+      return false;
+    }
+    return EventEmitter.prototype.emit.call(this, event, ...args);
   }
 
   emitSafe<K extends string | symbol>(
@@ -260,11 +278,6 @@ export interface AsyncEventEmitter<
   on<U extends string | symbol>(event: U, listener: ListenerOf<T, U>): this;
 
   off<U extends string | symbol>(event: U, listener: ListenerOf<T, U>): this;
-
-  emit<K extends string | symbol>(
-    event: EventNames<T, K>,
-    ...args: ParametersOf<T, K>
-  ): boolean;
 
   eventNames<U extends string | symbol>(): U[];
 

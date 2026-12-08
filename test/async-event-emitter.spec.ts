@@ -1,3 +1,4 @@
+import { errorMonitor } from 'node:events';
 import { expect } from 'expect';
 import { AsyncEventEmitter } from '../src/index.js';
 
@@ -237,6 +238,37 @@ describe('AsyncEventEmitter', () => {
       });
       expect(emitter.emitSafe('event1')).toBe(true);
       await expect(emitter.emitAsyncSafe('event1')).resolves.toBe(true);
+    });
+  });
+
+  describe('error event', () => {
+    it('should not add a listener of its own', () => {
+      const emitter = new AsyncEventEmitter();
+      expect(emitter.listenerCount('error')).toEqual(0);
+      expect(emitter.eventNames()).toEqual([]);
+    });
+
+    it('should emit() return false instead of throwing when nobody listens', () => {
+      const emitter = new AsyncEventEmitter();
+      expect(emitter.emit('error', new Error('no listener'))).toBe(false);
+    });
+
+    it('should emit() pass an error to errorMonitor when nobody listens', () => {
+      const emitter = new AsyncEventEmitter();
+      const seen: unknown[] = [];
+      emitter.on(errorMonitor, error => seen.push(error));
+      const error = new Error('monitored');
+      expect(emitter.emit('error', error)).toBe(false);
+      expect(seen).toEqual([error]);
+    });
+
+    it('should emit() call error listeners as usual', () => {
+      const emitter = new AsyncEventEmitter();
+      const seen: unknown[] = [];
+      emitter.on('error', error => seen.push(error));
+      const error = new Error('listened');
+      expect(emitter.emit('error', error)).toBe(true);
+      expect(seen).toEqual([error]);
     });
   });
 });

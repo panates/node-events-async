@@ -32,6 +32,7 @@ the version, tag or edit `CHANGELOG.md` by hand.
 
 ## Traps
 
-- The constructor adds an empty `error` listener, so emitting `error` never throws.
+- `emit` is overridden: an `error` event with no `error` listener returns `false` instead of
+  throwing (opra, sqb and node-hl7v2 forward errors with plain `emit('error')`).
 - The emit methods read listeners with `listenersOf()` and call them with `callAsync()` (both in
   `src/index.ts`), so `this` is the emitter and a synchronous throw becomes a rejection.

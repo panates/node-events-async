@@ -72,7 +72,8 @@ Every emit method returns `false` when the event has no listeners, and `true` ot
 
 Things to know:
 
-- The constructor adds an empty `error` listener, so `emit('error', err)` never throws.
+- `emit('error', err)` with no `error` listener returns `false` instead of throwing, unlike
+  `EventEmitter`. `events.errorMonitor` listeners still see the error.
 - Listeners are called with the emitter as `this`, as `emit` does.
 - The value a listener returns is ignored. `emitAsyncSerial` and `emitAsyncSerialSafe` always call
   every listener.
