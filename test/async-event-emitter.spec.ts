@@ -271,4 +271,25 @@ describe('AsyncEventEmitter', () => {
       expect(seen).toEqual([error]);
     });
   });
+
+  describe('EventEmitter compatibility', () => {
+    it('should inherit the static helpers of EventEmitter', async () => {
+      const emitter = new AsyncEventEmitter();
+      setImmediate(() => emitter.emit('ready', 42));
+      expect(await AsyncEventEmitter.once(emitter, 'ready')).toEqual([42]);
+      expect(AsyncEventEmitter.errorMonitor).toBe(errorMonitor);
+    });
+
+    it('should pass the captureRejections option to EventEmitter', async () => {
+      const emitter = new AsyncEventEmitter({ captureRejections: true });
+      const seen: unknown[] = [];
+      emitter.on('error', error => seen.push((error as Error).message));
+      emitter.on('event1', async () => {
+        throw new Error('captured');
+      });
+      emitter.emit('event1');
+      await new Promise(resolve => setImmediate(resolve));
+      expect(seen).toEqual(['captured']);
+    });
+  });
 });

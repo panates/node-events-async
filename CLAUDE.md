@@ -9,7 +9,8 @@ A handoff note between sessions goes to `.claude/local/handoff.md` (git-ignored)
 ## Layout
 
 - `src/index.ts`: the whole library (class, typings and the interface merged onto `EventEmitter`).
-- `test/`: mocha specs, run through `@swc-node/register`.
+- `test/`: mocha specs (`*.spec.ts`), run through `@swc-node/register`, and `typings.check.ts`, type
+  tests that only `npm run compile` checks (`@ts-expect-error` lines must fail to compile).
 - `support/postbuild.cjs`: writes `build/package.json` and copies `README.md` and `LICENSE` into
   `build/` after `tsc`.
 - `build/`: compiled output; npm publishes from here (`publishConfig.directory`).

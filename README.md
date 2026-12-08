@@ -17,8 +17,9 @@ The package is ESM only and needs Node.js 22 or later.
 
 ## Usage
 
-`AsyncEventEmitter` is a drop-in `EventEmitter`: `on`, `once`, `off`, `emit` and the other methods
-work as usual. It adds emit methods that return a promise.
+`AsyncEventEmitter` is a drop-in `EventEmitter`: `on`, `once`, `off`, `emit`, the static helpers
+such as `AsyncEventEmitter.once()` and the `captureRejections` option work as usual. It adds emit
+methods that return a promise.
 
 ```ts
 import { AsyncEventEmitter } from 'node-events-async';
@@ -38,6 +39,28 @@ await events.emitAsync('save', { id: 1 });
 // Runs the listeners one after another, in the order they were added
 await events.emitAsyncSerial('save', { id: 1 });
 ```
+
+### Typed events
+
+Pass an event map to check event names and listener arguments. Each key is an event name and its
+value the listener's arguments as a tuple (or the listener's function type):
+
+```ts
+interface Events {
+  save: [doc: Doc];
+  close: [];
+}
+
+const events = new AsyncEventEmitter<Events>();
+
+events.on('save', doc => indexDocument(doc)); // doc is a Doc
+await events.emitAsync('save', doc);
+await events.emitAsync('save', 42); // type error: 42 is not a Doc
+await events.emitAsync('saved', doc); // type error: unknown event
+```
+
+`error`, `listener-error`, `newListener`, `removeListener` and `events.errorMonitor` are accepted
+without being declared. Without an event map, any event name and arguments are accepted.
 
 ### Errors
 
