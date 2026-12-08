@@ -67,6 +67,25 @@ describe('AsyncEventEmitter', () => {
     expect(t).toEqual(3);
   });
 
+  it('should emitAsyncSerial() call every listener whatever they return', async () => {
+    const emitter = new AsyncEventEmitter();
+    const called: string[] = [];
+    emitter.on('event1', async () => {
+      called.push('a');
+      return { saved: true };
+    });
+    emitter.on('event1', () => {
+      called.push('b');
+      return true;
+    });
+    emitter.on('event1', async () => {
+      called.push('c');
+    });
+    await emitter.emitAsyncSerial('event1');
+    await emitter.emitAsyncSerialSafe('event1');
+    expect(called).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+  });
+
   it('should call listeners with the emitter as `this` in every emit method', async () => {
     const emitter = new AsyncEventEmitter();
     const seen: unknown[] = [];

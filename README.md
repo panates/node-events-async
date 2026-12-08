@@ -39,18 +39,6 @@ await events.emitAsync('save', { id: 1 });
 await events.emitAsyncSerial('save', { id: 1 });
 ```
 
-### Stopping a serial emit
-
-`emitAsyncSerial` and `emitAsyncSerialSafe` stop at the first listener that returns (or resolves
-to) a truthy value. The listeners after it are not called.
-
-```ts
-events.on('authorize', async user => user.isAdmin); // true stops here
-events.on('authorize', async user => checkPermissions(user));
-
-await events.emitAsyncSerial('authorize', user);
-```
-
 ### Errors
 
 `emitAsync` and `emitAsyncSerial` reject with the first error a listener throws. The `Safe`
@@ -86,6 +74,8 @@ Things to know:
 
 - The constructor adds an empty `error` listener, so `emit('error', err)` never throws.
 - Listeners are called with the emitter as `this`, as `emit` does.
+- The value a listener returns is ignored. `emitAsyncSerial` and `emitAsyncSerialSafe` always call
+  every listener.
 - `emitAsync` and `emitAsyncSafe` start every listener before they wait for any of them. A listener
   that throws before it returns counts as a rejected promise.
 

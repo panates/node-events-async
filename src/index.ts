@@ -128,7 +128,7 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     const listeners = listenersOf(this, event);
     if (!listeners.length) return false;
     for (const listener of listeners) {
-      if (await listener.apply(this, args)) break;
+      await listener.apply(this, args);
     }
     return true;
   }
@@ -147,7 +147,7 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
     if (!listeners.length) return false;
     for (const listener of listeners) {
       try {
-        if (await listener.apply(this, args)) break;
+        await listener.apply(this, args);
       } catch (err) {
         reportListenerError(this, err, event, listener);
       }
