@@ -1,8 +1,10 @@
-import {
-  errorMonitor,
-  EventEmitter,
-  type EventEmitterOptions,
-} from 'node:events';
+import { errorMonitor, EventEmitter } from 'node:events';
+
+/* Declared here: @types/node 22 does not export EventEmitterOptions from node:events */
+export interface AsyncEventEmitterOptions {
+  /** Routes the rejection of an async listener called by `emit` to the `error` event */
+  captureRejections?: boolean;
+}
 
 type AnyRest = [...args: any[]];
 type AnyListener = (...args: any[]) => unknown;
@@ -86,7 +88,7 @@ export class AsyncEventEmitter<T extends EventMap<T> | never = never> {
   declare static readonly addAbortListener: typeof EventEmitter.addAbortListener;
 
   /** @param options The `EventEmitter` options, such as `captureRejections` */
-  constructor(options?: EventEmitterOptions) {
+  constructor(options?: AsyncEventEmitterOptions) {
     EventEmitter.call(this as any, options);
   }
 
