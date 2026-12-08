@@ -2,36 +2,41 @@ import { expect } from 'expect';
 import { AsyncEventEmitter } from '../src/index.js';
 
 describe('AsyncEventEmitter', () => {
-  it('should emitAsyncSerial() emit async listeners parallel', async () => {
-    const emitter = new AsyncEventEmitter();
-    const t: number[] = [];
-    const listener = async () =>
-      new Promise<void>(resolve => {
-        t.push(Date.now());
-        setTimeout(resolve, 50);
+  /* These two tests check the order in which listeners start and finish, not the time between
+   * them: a timer can fire a millisecond early and a busy machine can delay a start, so timing
+   * thresholds made them fail now and then. */
+  function addRecordingListeners(emitter: AsyncEventEmitter, log: string[]) {
+    for (const name of ['a', 'b', 'c']) {
+      emitter.on('event1', async () => {
+        log.push(`start ${name}`);
+        await new Promise(resolve => setTimeout(resolve, 5));
+        log.push(`end ${name}`);
       });
-    emitter.on('event1', listener);
-    emitter.on('event1', listener);
-    emitter.on('event1', listener);
+    }
+  }
+
+  it('should emitAsync() start all async listeners before any of them ends', async () => {
+    const emitter = new AsyncEventEmitter();
+    const log: string[] = [];
+    addRecordingListeners(emitter, log);
     await emitter.emitAsync('event1');
-    expect(t[1] - t[0]).toBeLessThanOrEqual(5);
-    expect(t[2] - t[1]).toBeLessThanOrEqual(5);
+    expect(log.slice(0, 3)).toEqual(['start a', 'start b', 'start c']);
+    expect(log.slice(3).sort()).toEqual(['end a', 'end b', 'end c']);
   });
 
-  it('should emitAsyncSerial() emit async listeners one by one', async () => {
+  it('should emitAsyncSerial() start each async listener after the previous one ends', async () => {
     const emitter = new AsyncEventEmitter();
-    const t: number[] = [];
-    const listener = async () =>
-      new Promise<void>(resolve => {
-        t.push(Date.now());
-        setTimeout(resolve, 50);
-      });
-    emitter.on('event1', listener);
-    emitter.on('event1', listener);
-    emitter.on('event1', listener);
+    const log: string[] = [];
+    addRecordingListeners(emitter, log);
     await emitter.emitAsyncSerial('event1');
-    expect(t[1] - t[0]).toBeGreaterThanOrEqual(50);
-    expect(t[2] - t[1]).toBeGreaterThanOrEqual(50);
+    expect(log).toEqual([
+      'start a',
+      'end a',
+      'start b',
+      'end b',
+      'start c',
+      'end c',
+    ]);
   });
 
   it('should emitAsyncSafe() emit all listeners, even if an error occurs', async () => {
