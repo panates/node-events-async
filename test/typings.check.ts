@@ -36,6 +36,12 @@ export async function typedEmitter() {
   // @ts-expect-error: listener argument of the wrong type
   events.on('save', (id: string) => id);
 
+  /* A Promise's resolve on an event without arguments (MIGRATION-1-to-2.md) */
+  await new Promise<void>(resolve => events.once('close', resolve));
+  await new Promise(resolve => events.once('close', () => resolve(undefined)));
+  // @ts-expect-error: resolve of an untyped Promise needs an argument 'close' does not give
+  await new Promise(resolve => events.once('close', resolve));
+
   /* The built-in events are always accepted */
   events.on('listener-error', (error, eventName, listener) => [
     error,
