@@ -1,6 +1,18 @@
 # Changelog
 
-<!-- rman:documented-up-to 7be5ba999b910859ca83c835445dbfa81090d146 -->
+<!-- rman:documented-up-to 08e8e7a533079d93851d55d2b55e0ccf1899be79 -->
+
+## v2.0.1 (2026-12-09)
+
+### 📚 Documentation
+
+- note that resolve of an untyped Promise no longer fits an event without arguments (2ab4901)
+
+### 🧹 Chores
+
+- sync lockfile [skip ci] (8ff19b5)
+
+---
 
 ## v2.0.0 (2026-12-08)
 
