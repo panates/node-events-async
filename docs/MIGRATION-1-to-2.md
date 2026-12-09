@@ -28,6 +28,23 @@ What to do:
 - Add every event your class emits or listens to to its map, with the arguments as a tuple.
 - `error`, `listener-error`, `newListener`, `removeListener` and `events.errorMonitor` need no
   entry. Declare `error` yourself when you want its arguments checked.
+- A listener may take fewer arguments than the event gives, not more. This also applies to a
+  Promise's `resolve`. In `new Promise(resolve => ...)` without a type argument, `resolve` needs
+  one argument, so it no longer compiles as the listener of an event without arguments:
+
+  ```ts
+  interface Events {
+    connect: [];
+  }
+
+  await new Promise(resolve => client.once('connect', resolve)); // 2.0: error TS2345
+  await new Promise<void>(resolve => client.once('connect', resolve)); // fine
+  await new Promise<void>(resolve => client.once('connect', () => resolve())); // fine
+  ```
+
+  Code that uses your emitter is affected too: when you move a library to 2.0, its users' code
+  can stop compiling in the same way.
+
 - An emitter without a map (`new AsyncEventEmitter()`, or a generic class whose map defaults to
   `never`) is not checked, as before.
 - Inside a generic class whose map is a type parameter (`class Base<T extends EventMap<T> = never>
